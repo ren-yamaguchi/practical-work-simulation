@@ -83,7 +83,7 @@ AWS EC2インスタンス2台（検証用・本番用）の上に**4コンテナ
 | コンテナ | Docker / docker compose | **4コンテナ**（nginx / frontend / backend / db）を app-network で通信 |
 | インフラ | AWS EC2 t3.small ×2（Ubuntu 24.04）を Terraform で構築 | 検証用・本番用を独立。EIPなし（インスタンスIDで接続） |
 | レジストリ | GHCR | CI/CD時にfrontend / backendイメージをpush・pull（手動デプロイ時はEC2上でビルド） |
-| CI/CD | GitHub Actions | develop push=検証デプロイ / main push=本番デプロイ |
+| CI/CD | GitHub Actions | staging push=検証デプロイ / product push=本番デプロイ |
 | 認証 | JWT（JJWT） | ログインでトークン発行、`Authorization: Bearer` で送信 |
 | 画像保存 | EC2ローカルボリューム | `uploads-data` Dockerボリュームにファイル保存。nginxが `/uploads/` で静的配信 |
 | 検証 | ダミーデータ投入+手動検証 | **08_検証確認書** に記録 |
@@ -178,10 +178,10 @@ EC2（ポート22不要・IPアドレス不要）
 ## 6. CI/CDの全体像
 
 ```
-[ローカル] コードを修正
-    │ git push origin develop
+[ローカル] develop ブランチで作業
+    │ PR作成 develop → staging / マージ
     ▼
-[GitHub: develop ブランチ] ← 以下2つのワークフローが同時に発火
+[GitHub: staging ブランチ] ← 以下2つのワークフローが同時に発火
     │
     ├─▶ 【ci.yml】自動検証
     │       ├─ バックエンドのテスト (./mvnw test ※H2使用)
@@ -198,7 +198,7 @@ EC2（ポート22不要・IPアドレス不要）
     [検証EC2] http://<検証EC2のパブリックIP> で動作確認
               → 08_検証確認書に記録
             │
-            ▼ 問題なければ GitHub上でPRを手動作成（develop → main）
+            ▼ 問題なければ GitHub上でPRを手動作成（staging → product）
               → あなた自身がマージ（=実務でのPR承認に相当）
             │
             ▼ マージで自動発火
@@ -229,7 +229,7 @@ EC2（ポート22不要・IPアドレス不要）
 | 02 | アプリ構成の把握 | リポジトリをクローンして4コンテナ起動・構成を理解する | `http://localhost` でログインと記事投稿ができる |
 | 03 | インフラ構築（Terraform） | VPC/SG/EC2/IAM（OIDC/SSM）の構築（検証・本番2環境） | 各EC2にSSM接続でき、Dockerが入っている |
 | 04 | 手動デプロイ体験 | 検証EC2へ手動でデプロイし、課題を体感する | 手動デプロイで検証EC2にアプリが動く |
-| 05 | CI/CD構築（GitHub Actions） | ブランチ戦略・検証デプロイ・本番デプロイの自動化 | develop push→検証デプロイ / mainマージ→本番デプロイが動く |
+| 05 | CI/CD構築（GitHub Actions） | ブランチ戦略・検証デプロイ・本番デプロイの自動化 | develop→stagingマージ→検証デプロイ / staging→productマージ→本番デプロイが動く |
 | 06 | 本番動作確認・運用 | 本番検証、ログ確認、EC2の起動・停止・接続方法 | `http://<本番EC2のIP>` でアプリが動く |
 | 07 | 後片付け | リソース削除（課金防止） | AWS上のリソースが全て消えている |
 | 08 | 検証確認書 | ダミーデータ投入+手動検証の記録 | 全検証項目が「合」で記録済み |
