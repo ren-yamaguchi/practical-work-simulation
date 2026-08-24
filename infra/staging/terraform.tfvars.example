@@ -1,0 +1,3 @@
+ssh_public_key     = "ssh-ed25519 AAAA... pws-ec2"  # ~/.ssh/pws-ec2.pub の内容
+github_repository  = "<GitHubユーザー名>/practical-work-simulation"
+allowed_http_cidrs = []  # 初回は空でOK。場所が変わったら前回のIPを追加していく
