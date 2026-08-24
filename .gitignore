@@ -1,0 +1,18 @@
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Java
+target/
+
+# 環境変数・秘密情報(.envはgitignore対象。.env.exampleはリポジトリに含める)
+.env
+
+# Terraform(環境ごとの設定値。公開しない)
+infra/**/terraform.tfvars
+
+# OS・エディタ
+.DS_Store
+.vscode/
+00_全体概要.md
