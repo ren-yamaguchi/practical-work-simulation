@@ -7,8 +7,8 @@
 
 ## 1. はじめ方
 
-まず `01_開発環境構築.md` を参照し、必要なツール（Docker・Git・AWS CLI等）のセットアップを行ってください。
-その後 `02_アプリ構成の把握.md` の手順に従ってリポジトリを取得し、作業を進めます。
+まず `docs/01_開発環境構築.md` を参照し、必要なツール（Docker・Git・AWS CLI等）のセットアップを行ってください。
+その後 `docs/02_アプリ構成の把握.md` の手順に従ってリポジトリを取得し、作業を進めます。
 
 ---
 
@@ -82,7 +82,7 @@ AWS EC2インスタンス2台（検証用・本番用）の上に**4コンテナ
 | リバースプロキシ | nginx latest（コンテナ） | HTTP（80）を担当、confをマウント。`/uploads/` は静的ファイル配信 |
 | コンテナ | Docker / docker compose | **4コンテナ**（nginx / frontend / backend / db）を app-network で通信 |
 | インフラ | AWS EC2 t3.small ×2（Ubuntu 24.04）を Terraform で構築 | 検証用・本番用を独立。EIPなし（インスタンスIDで接続） |
-| レジストリ | GHCR | frontend / backend の2イメージ（nginx/dbは公式イメージ） |
+| レジストリ | GHCR | CI/CD時にfrontend / backendイメージをpush・pull（手動デプロイ時はEC2上でビルド） |
 | CI/CD | GitHub Actions | develop push=検証デプロイ / main push=本番デプロイ |
 | 認証 | JWT（JJWT） | ログインでトークン発行、`Authorization: Bearer` で送信 |
 | 画像保存 | EC2ローカルボリューム | `uploads-data` Dockerボリュームにファイル保存。nginxが `/uploads/` で静的配信 |
@@ -224,7 +224,7 @@ EC2（ポート22不要・IPアドレス不要）
 
 | # | 手順書 | やること | 完了状態 |
 |---|---|---|---|
-| — | 全体概要（本書） | 全体像の把握 | — |
+| — | README.md（本書） | 全体像の把握 | — |
 | 01 | 開発環境構築 | ツール・Git・SSH鍵・VS Code・AWS CLIの準備 | ローカルでdocker composeが使える |
 | 02 | アプリ構成の把握 | リポジトリをクローンして4コンテナ起動・構成を理解する | `http://localhost` でログインと記事投稿ができる |
 | 03 | インフラ構築（Terraform） | VPC/SG/EC2/IAM（OIDC/SSM）の構築（検証・本番2環境） | 各EC2にSSM接続でき、Dockerが入っている |
@@ -305,5 +305,3 @@ EC2（ポート22不要・IPアドレス不要）
 - 学習を終えたら **必ず 07_後片付け を実施**（EC2の消し忘れが最大の課金リスク）
 - 停止中はインスタンス課金なし。再起動後はIPが変わるがSSMのインスタンスIDで接続するため影響なし
 - uploads-dataボリュームに保存した画像は **EC2インスタンスを削除すると消える**。本番運用ではS3への移行を検討すること
-
-> 📝 **解説メモ**：（未記入）
